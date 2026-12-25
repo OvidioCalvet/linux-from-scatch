@@ -1,0 +1,3 @@
+[submodule "vendor/Osdev-Notes"]
+	path = vendor/Osdev-Notes
+	url = https://codeberg.org/dreamportdev/Osdev-Notes.git
