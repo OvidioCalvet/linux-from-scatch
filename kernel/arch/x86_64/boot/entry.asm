@@ -1,4 +1,4 @@
-section .text
+screection .text
 align 8
 gdt_start:
     null_descriptor:
@@ -39,6 +39,7 @@ section .bss
     align 4096
     pd_low: ; page directory table with page information
         resb 4096
+    align 4096
     pd_high:
         resb 4096
 
@@ -46,3 +47,18 @@ section .bss
     stack_bottom: ; bottom stack pointer
         resb 16384 ; reserve 16Kib for stack
     stack_top: ; top stack pointer
+
+VIRTUAL_BASE  equ 0xFFFFFFFF80000000
+PHYSICAL_BASE equ 0x200000
+OFFSET        equ VIRTUAL_BASE - PHYSICAL_BASE
+
+section .text
+bits 32 ; tells nasm to execute 32 bit instructions
+global _start
+_start:
+    cli
+    cld
+
+    ; initialize stack top ptr at esp
+    mov esp, stack_top - OFFSET
+
