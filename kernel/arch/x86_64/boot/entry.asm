@@ -26,3 +26,21 @@ gdtr:
     dw 0x17  ; len of GDT - 1
 gdtr_base:
     dd 0
+
+section .bss
+    align 4096
+    pml4: ; CR3 points to page map level 4
+        resb 4096
+
+    align 4096
+    pdpt: ; page directory pointer table
+        resb 4096
+
+    align 4096
+    pd: ; page directory table with page information
+        resb 4096
+
+    align 16
+    stack_bottom: ; bottom stack pointer
+        resb 16384 ; reserve 16Kib for stack
+    stack_top: ; top stack pointer
