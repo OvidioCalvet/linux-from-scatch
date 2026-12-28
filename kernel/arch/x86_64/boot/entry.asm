@@ -37,7 +37,9 @@ section .bss
         resb 4096
 
     align 4096
-    pd: ; page directory table with page information
+    pd_low: ; page directory table with page information
+        resb 4096
+    pd_high:
         resb 4096
 
     align 16
