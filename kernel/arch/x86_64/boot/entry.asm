@@ -16,8 +16,8 @@ gdt_start:
         dw 0  ; limit low
         dw 0  ; base low
         db 0  ; base mid
-        db 0x92  ; code access
-        db 0x00  ; code flags
+        db 0x92 
+        db 0x00
         db 0  ; base high
 
 gdt_end:
@@ -45,12 +45,12 @@ section .bss
 
     align 16
     stack_bottom: ; bottom stack pointer
-        resb 16384 ; reserve 16Kib for stack
+        resb 16384 ; reserve 16 KiB for stack
     stack_top: ; top stack pointer
 
 VIRTUAL_BASE  equ 0xFFFFFFFF80000000
 PHYSICAL_BASE equ 0x200000
-OFFSET        equ VIRTUAL_BASE - PHYSICAL_BASE
+HIGHER_HALF_OFFSET        equ VIRTUAL_BASE - PHYSICAL_BASE
 
 section .text
 bits 32 ; tells nasm to execute 32 bit instructions
@@ -59,6 +59,38 @@ _start:
     cli
     cld
 
-    ; initialize stack top ptr at esp
+    ; initialize temporary physical stack
     mov esp, stack_top - OFFSET
 
+    ; save boot info as 64 bit stack slots
+    push dword 0
+    push ebx
+    push dword 0
+    push eba
+
+    ; zero all 4 page tables
+    mov edi, pml4 - HIGHER_HALF_OFFSET
+    mov ecx, 16384 / 4
+    mov eax, 0
+    rep stosd
+
+    ; write the 8 byte page table entries
+    mov eax, pdpt - HIGHER_HALF_OFFSET + 0x03
+    mov [pml4 - HIGHER_HALF_OFFSET], eax
+    mov [pml4 - HIGHER_HALF_OFFSET + 511 * 8], eax
+
+    mov eax, pd_low - HIGHER_HALF_OFFSET + 0x03
+    mov [pdpt - HIGHER_HALF_OFFSET], eax
+
+    mov eax, pd_high - HIGHER_HALF_OFFSET + 0x03
+    mov [pdpt - HIGHER_HALF_OFFSET + 510 * 8], eax
+
+    mov eax, 0x00000083
+    mov [pd_low - HIGHER_HALF_OFFSET], eax
+
+    mov eax, 0x00200083
+    mov [pd_low - HIGHER_HALF_OFFSET + 8], eax
+    mov [pd_high - HIGHER_HALF_OFFSET], eax
+
+    mov eax, 0x00400083
+    mov [pd_high - HIGHER_HALF_OFFSET + 8], eax
